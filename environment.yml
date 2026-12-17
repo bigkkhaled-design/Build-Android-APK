@@ -1,6 +1,6 @@
 name: buildozer
 channels:
--conda-forg
--defaults
+  - conda-forge
+  - defaults
 dependencies:
--python=3.10
+  - python=3.10
