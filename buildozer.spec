@@ -340,7 +340,7 @@ android.allow_backup = False
 p4a.branch = master
 
 # (str) python-for-android specific commit to use, defaults to HEAD, must be within p4a.branch
-#p4a.commit = HEAD
+p4a.commit = 58d21141f17c889bf8585f5665921d72028f8831
 
 # (str) python-for-android git clone directory
 #p4a.source_dir =
