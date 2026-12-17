@@ -46,10 +46,9 @@ jobs:
             cmake \
             git \
             libffi-dev \
-            libncurses5-dev \
-            libncursesw5-dev \
+            libncurses-dev \
             libssl-dev \
-            libtinfo5 \
+            libtinfo6 \
             libtool \
             openjdk-17-jdk \
             pkg-config \
