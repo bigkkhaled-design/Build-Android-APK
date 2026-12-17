@@ -1,0 +1,86 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Buildozer files
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-${{ runner.os }}-
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf \
+            build-essential \
+            ccache \
+            cmake \
+            git \
+            libffi-dev \
+            libncurses5-dev \
+            libncursesw5-dev \
+            libssl-dev \
+            libtinfo5 \
+            libtool \
+            openjdk-17-jdk \
+            pkg-config \
+            unzip \
+            zip \
+            zlib1g-dev
+
+      - name: Install Python build tools
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install cython==0.29.36 buildozer routeros_api
+
+      - name: Build debug APK
+        shell: bash
+        run: bash -c 'yes | buildozer android debug'
+
+      - name: Name APK
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          apks = sorted(Path("bin").glob("*.apk"))
+          if not apks:
+              raise SystemExit("Buildozer produced no APK files.")
+          shutil.copy2(apks[0], Path("bin") / "Aden tech Z.apk")
+          PY
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aden-tech-Z
+          path: "bin/Aden tech Z.apk"
+          if-no-files-found: error
